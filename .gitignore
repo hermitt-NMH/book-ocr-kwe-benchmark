@@ -5,3 +5,6 @@ __pycache__/
 .vercel/
 cache/
 *.log
+
+.vercel
+.env*
