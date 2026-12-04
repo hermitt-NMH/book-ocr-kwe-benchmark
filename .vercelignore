@@ -1,0 +1,15 @@
+.venv/
+cache/
+data/
+src/
+scripts/
+results/
+.streamlit/
+app.py
+run_benchmark.py
+requirements.txt
+.env
+.env.example
+__pycache__/
+*.pyc
+*.log

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "functions": {
+    "api/analyze.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "public/covers/**"
+    }
+  }
+}

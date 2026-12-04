@@ -1,0 +1,33 @@
+# Bước 1: Cài PyTorch bản CUDA 12.8 (cho GPU NVIDIA RTX 50-series)
+#   uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# (hoặc bản CPU: uv pip install torch torchvision)
+
+# Bước 2: Cài các thư viện OCR, KWE, đánh giá và giao diện
+streamlit
+pandas
+python-dotenv
+requests
+jiwer
+pillow
+opencv-python-headless
+networkx
+
+# 5 bộ KWE (+ tùy chọn spaCy)
+rake-nltk
+yake
+keybert
+sentence-transformers
+underthesea
+
+# 5 bộ OCR
+pytesseract
+easyocr
+paddlepaddle
+paddleocr
+surya-ocr==0.17.1
+
+# Phụ trợ cho VietOCR (cài riêng: uv pip install vietocr --no-deps)
+einops
+gdown
+pyyaml
+prefetch-generator

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Cover OCR × KWE — Hệ thống thực nghiệm & Tra cứu trực tuyến</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+            <path d="M9 10h6" />
+            <path d="M9 6h6" />
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">Book OCR × KWE</span>
+          <span class="brand-sub">30 ảnh thật · 5 OCR × 5 KWE · Google Books API</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Chuyển đổi màn hình">
+        <button class="nav-tab is-active" role="tab" aria-selected="true" data-tab="live" id="tab-btn-live">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Thử nghiệm Live</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="benchmark" id="tab-btn-benchmark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+          <span>Ma trận 5×5 & Ablation</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="explorer" id="tab-btn-explorer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Soi 30 bìa thật</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap main-content">
+    <!-- ================================================================ -->
+    <!-- TAB 1: LIVE INTERACTIVE COVER ANALYSIS (SERVERLESS)              -->
+    <!-- ================================================================ -->
+    <section class="tab-panel is-active" id="panel-live" role="tabpanel" aria-labelledby="tab-btn-live">
+      <div class="panel-header">
+        <div>
+          <h1>Tra cứu sách trực tuyến từ ảnh bìa</h1>
+          <p class="lead">Tải ảnh chụp bìa sách bất kỳ hoặc chọn từ 30 bìa mẫu — chạy trực tiếp pipeline vô địch <strong>OCR.space (Engine 2) + Lọc cỡ chữ Bounding Box + KWE + Google Books API</strong> trên Vercel Serverless.</p>
+        </div>
+      </div>
+
+      <div class="live-grid">
+        <!-- Left column: Input, controls, and interactive canvas -->
+        <div class="surface">
+          <div class="surface-head">
+            <h2>Ảnh đầu vào & Cấu hình</h2>
+            <span class="mono-pill" id="live-image-label">Chưa chọn ảnh</span>
+          </div>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Tải ảnh bìa sách lên">
+            <input type="file" id="file-input" accept="image/*" hidden />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <div class="dropzone-copy">
+              <strong>Kéo thả ảnh bìa hoặc bấm để tải lên</strong>
+              <span>Hỗ trợ JPG, PNG, WebP (tự nén dưới 900 KB trên trình duyệt)</span>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <label for="preset-select" class="field-label">Hoặc chọn nhanh trong 30 bìa thật</label>
+            <select id="preset-select" class="select-input"></select>
+          </div>
+
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="live-kwe-select" class="field-label">Thuật toán KWE</label>
+              <select id="live-kwe-select" class="select-input">
+                <option value="textrank" selected>TextRank (Đồ thị — F1 #1)</option>
+                <option value="yake">YAKE (Thống kê — Top-3 #1)</option>
+                <option value="rake">RAKE (Stopwords Việt/Anh)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="live-height-range" class="field-label">Ngưỡng cỡ chữ giữ lại (<span id="height-val" class="mono">35%</span>)</label>
+              <input type="range" id="live-height-range" min="15" max="75" step="5" value="35" />
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="live-layout-toggle" checked />
+            <span>Bật lọc theo cỡ chữ (Bounding Box) & danh sách loại trừ NXB/slogan</span>
+          </label>
+
+          <button id="btn-analyze" class="btn-primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span>Phân tích bìa sách & Tìm trên Google Books</span>
+          </button>
+
+          <div class="canvas-stage" id="canvas-stage">
+            <canvas id="cover-canvas"></canvas>
+            <div class="canvas-legend" id="canvas-legend" hidden>
+              <span><i class="swatch swatch-kept"></i>Khối chữ giữ lại (cỡ lớn)</span>
+              <span><i class="swatch swatch-drop"></i>Đã lọc bỏ (chữ nhỏ / nhiễu)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Live Pipeline Output -->
+        <div class="surface" id="live-output-panel">
+          <div class="surface-head">
+            <h2>Kết quả từng bước của Pipeline</h2>
+            <span class="mono-pill" id="live-timing">Sẵn sàng</span>
+          </div>
+
+          <div id="live-empty" class="state-box">
+            <p>Chọn một bìa mẫu bên trái hoặc tải ảnh chụp bìa sách của bạn, sau đó bấm <strong>Phân tích bìa sách</strong> để xem khung chữ, từ khóa và kết quả từ Google Books API.</p>
+          </div>
+
+          <div id="live-loading" class="skeleton-stack" hidden>
+            <div class="skeleton-line w-60"></div>
+            <div class="skeleton-block"></div>
+            <div class="skeleton-line w-40"></div>
+            <div class="skeleton-block"></div>
+          </div>
+
+          <div id="live-error" class="error-box" hidden></div>
+
+          <div id="live-results" hidden>
+            <div class="step-block">
+              <div class="step-title">
+                <h3>Truy vấn cuối gửi Google Books</h3>
+                <span class="mono-pill" id="live-provider-badge">Google Books API</span>
+              </div>
+              <div class="query-display mono" id="live-query"></div>
+              <div class="kw-chips" id="live-keywords"></div>
+            </div>
+
+            <div class="step-block">
+              <h3>Top kết quả sách tìm thấy</h3>
+              <div class="books-list" id="live-books"></div>
+            </div>
+
+            <div class="step-block">
+              <div class="step-title">
+                <h3>Chi tiết lọc khung chữ (di chuột để soi trên ảnh bìa)</h3>
+                <span class="mono-pill" id="live-blocks-count">0 khối</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table compact-table" id="live-diag-table">
+                  <thead>
+                    <tr>
+                      <th>Trạng thái</th>
+                      <th>Văn bản OCR đọc được</th>
+                      <th class="num">Cao (px)</th>
+                      <th>Lý do</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 5x5 BENCHMARK MATRIX & ABLATION                           -->
+    <!-- ================================================================ -->
+    <section class="tab-panel" id="panel-benchmark" role="tabpanel" aria-labelledby="tab-btn-benchmark" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Kết quả thực nghiệm 30 ảnh bìa thật (5 OCR × 5 KWE)</h1>
+          <p class="lead">Toàn bộ 1.500 lượt đánh giá (25 tổ hợp × 2 chế độ đối chứng × 30 ảnh thật, 0 lỗi OCR và 0 lỗi Google Books API).</p>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="kpi-strip"></div>
+
+      <div class="surface section-gap">
+        <div class="surface-head wrap-head">
+          <div>
+            <h2>Ma trận 5×5 OCR × KWE</h2>
+            <p class="sub-note">So sánh hiệu năng từng tổ hợp và mức cải thiện trực tiếp khi bật bước lọc theo cỡ chữ.</p>
+          </div>
+          <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Chọn chỉ số hiển thị">
+              <button class="seg-btn is-active" data-metric="top1">Top-1 Acc</button>
+              <button class="seg-btn" data-metric="top3">Top-3 Acc</button>
+              <button class="seg-btn" data-metric="f1">KWE F1</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Chọn chế độ lọc cỡ chữ">
+              <button class="seg-btn is-active" data-mode="layout_on">Có lọc cỡ chữ</button>
+              <button class="seg-btn" data-mode="layout_off">Không lọc (Baseline)</button>
+              <button class="seg-btn" data-mode="delta">Mức tăng (+Δ)</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="heatmap-table" id="heatmap-table"></table>
+        </div>
+      </div>
+
+      <div class="two-col section-gap">
+        <div class="surface">
+          <div class="surface-head">
+            <h2>Xếp hạng 5 công cụ OCR (CER / WER)</h2>
+            <span class="mono-pill">Càng thấp càng tốt</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="ocr-summary-table"></table>
+          </div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-head">
+            <h2>Độ chính xác Top-1 theo 4 nhóm độ khó</h2>
+            <span class="mono-pill">Có lọc cỡ chữ</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="group-breakdown-table"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface section-gap">
+        <div class="surface-head">
+          <h2>Bảng đầy đủ 25 tổ hợp (Có lọc cỡ chữ)</h2>
+          <span class="mono-pill">Sắp xếp theo Top-1 → Top-3 → F1</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="full-25-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: 30 REAL BOOK COVERS EXPLORER                              -->
+    <!-- ================================================================ -->
+    <section class="tab-panel" id="panel-explorer" role="tabpanel" aria-labelledby="tab-btn-explorer" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Soi chi tiết 30 ảnh bìa sách thật</h1>
+          <p class="lead">Bấm vào bất kỳ bìa sách nào để đối chiếu trực tiếp kết quả đọc của cả 5 bộ OCR, truy vấn KWE sinh ra và kết quả Top-1 từ Google Books API.</p>
+        </div>
+      </div>
+
+      <div class="explorer-toolbar">
+        <div class="segmented" id="group-filter-bar" role="group" aria-label="Lọc theo nhóm độ khó">
+          <button class="seg-btn is-active" data-group="all">Tất cả (30)</button>
+          <button class="seg-btn" data-group="print_photo_vi">In thẳng & Ảnh chụp (8)</button>
+          <button class="seg-btn" data-group="art_vi">Font nghệ thuật (9)</button>
+          <button class="seg-btn" data-group="hand_vi">Thư pháp / Viết tay (7)</button>
+          <button class="seg-btn" data-group="en">Tiếng Anh (6)</button>
+        </div>
+        <div class="explorer-right-controls">
+          <input type="search" id="explorer-search" class="text-input" placeholder="Tìm theo tên sách hoặc tác giả..." />
+          <select id="explorer-kwe-select" class="select-input">
+            <option value="yake" selected>Đối chiếu KWE: YAKE</option>
+            <option value="textrank">Đối chiếu KWE: TextRank</option>
+            <option value="rake">Đối chiếu KWE: RAKE</option>
+            <option value="ner">Đối chiếu KWE: Electra NER</option>
+            <option value="keybert">Đối chiếu KWE: KeyBERT</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="explorer-layout">
+        <div class="covers-grid" id="covers-grid"></div>
+
+        <aside class="surface inspector-pane" id="inspector-pane">
+          <div class="surface-head">
+            <h2 id="insp-title">Chọn 1 bìa sách</h2>
+            <span class="mono-pill" id="insp-group">—</span>
+          </div>
+          <div id="insp-content"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Hệ thống thực nghiệm OCR × KWE tìm kiếm sách bằng hình ảnh · Bộ dữ liệu 30 bìa thật đối chiếu trên Google Books API.</span>
+      <span>Nguồn bìa sách thử nghiệm: Tiki, Nhã Nam, NXB Trẻ, Open Library (chỉ phục vụ nghiên cứu học thuật).</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
