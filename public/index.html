@@ -50,8 +50,8 @@
     <section class="tab-panel is-active" id="panel-live" role="tabpanel" aria-labelledby="tab-btn-live">
       <div class="panel-header">
         <div>
-          <h1>Tra cứu sách trực tuyến từ ảnh bìa</h1>
-          <p class="lead">Tải ảnh chụp bìa sách bất kỳ hoặc chọn từ 30 bìa mẫu — chạy trực tiếp pipeline vô địch <strong>OCR.space (Engine 2) + Lọc cỡ chữ Bounding Box + KWE + Google Books API</strong> trên Vercel Serverless.</p>
+          <h1>Quét bìa sách trực tuyến (Google Lens cho sách)</h1>
+          <p class="lead">Tải ảnh chụp bìa sách bất kỳ hoặc chọn từ 30 bìa thật — hệ thống tự động kết nối <strong>Best OCR (OCR.space Engine 2) → Tầng cầu nối Lọc cỡ chữ Bounding Box → Best KWE (TextRank / YAKE) → Google Books API</strong> chỉ trong 1 chạm.</p>
         </div>
       </div>
 
@@ -59,7 +59,7 @@
         <!-- Left column: Input, controls, and interactive canvas -->
         <div class="surface">
           <div class="surface-head">
-            <h2>Ảnh đầu vào & Cấu hình</h2>
+            <h2>Ảnh bìa đầu vào</h2>
             <span class="mono-pill" id="live-image-label">Chưa chọn ảnh</span>
           </div>
 
@@ -67,8 +67,8 @@
             <input type="file" id="file-input" accept="image/*" hidden />
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             <div class="dropzone-copy">
-              <strong>Kéo thả ảnh bìa hoặc bấm để tải lên</strong>
-              <span>Hỗ trợ JPG, PNG, WebP (tự nén dưới 900 KB trên trình duyệt)</span>
+              <strong>Chụp / kéo thả ảnh bìa sách để quét ngay</strong>
+              <span>Hỗ trợ JPG, PNG, WebP (tự nén & tự kích hoạt Best Pipeline)</span>
             </div>
           </div>
 
@@ -77,30 +77,32 @@
             <select id="preset-select" class="select-input"></select>
           </div>
 
-          <div class="controls-row">
-            <div class="control-group">
-              <label for="live-kwe-select" class="field-label">Thuật toán KWE</label>
-              <select id="live-kwe-select" class="select-input">
-                <option value="textrank" selected>TextRank (Đồ thị — F1 #1)</option>
-                <option value="yake">YAKE (Thống kê — Top-3 #1)</option>
-                <option value="rake">RAKE (Stopwords Việt/Anh)</option>
-              </select>
-            </div>
-            <div class="control-group">
-              <label for="live-height-range" class="field-label">Ngưỡng cỡ chữ giữ lại (<span id="height-val" class="mono">35%</span>)</label>
-              <input type="range" id="live-height-range" min="15" max="75" step="5" value="35" />
-            </div>
-          </div>
-
-          <label class="toggle-row">
-            <input type="checkbox" id="live-layout-toggle" checked />
-            <span>Bật lọc theo cỡ chữ (Bounding Box) & danh sách loại trừ NXB/slogan</span>
-          </label>
-
           <button id="btn-analyze" class="btn-primary" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-            <span>Phân tích bìa sách & Tìm trên Google Books</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Quét bìa & Tìm sách (Best OCR + Cầu nối + Best KWE)</span>
           </button>
+
+          <details class="adv-box">
+            <summary>Tùy chỉnh nâng cao & Đối chứng (Ablation)</summary>
+            <div class="controls-row">
+              <div class="control-group">
+                <label for="live-kwe-select" class="field-label">Thuật toán KWE</label>
+                <select id="live-kwe-select" class="select-input">
+                  <option value="textrank" selected>TextRank (Mặc định — F1 #1)</option>
+                  <option value="yake">YAKE (Thống kê — Top-3 #1)</option>
+                  <option value="rake">RAKE (Stopwords Việt/Anh)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="live-height-range" class="field-label">Ngưỡng cỡ chữ giữ lại (<span id="height-val" class="mono">35%</span>)</label>
+                <input type="range" id="live-height-range" min="15" max="75" step="5" value="35" />
+              </div>
+            </div>
+            <label class="toggle-row">
+              <input type="checkbox" id="live-layout-toggle" checked />
+              <span>Bật Tầng cầu nối Lọc cỡ chữ (Bounding Box) & loại trừ NXB/slogan</span>
+            </label>
+          </details>
 
           <div class="canvas-stage" id="canvas-stage">
             <canvas id="cover-canvas"></canvas>
@@ -210,8 +212,8 @@
       <div class="two-col section-gap">
         <div class="surface">
           <div class="surface-head">
-            <h2>Xếp hạng 5 công cụ OCR (CER / WER)</h2>
-            <span class="mono-pill">Càng thấp càng tốt</span>
+            <h2>Đánh giá độc lập 5 OCR (Con người vs AI)</h2>
+            <span class="mono-pill">CER / WER thấp hơn = tốt hơn</span>
           </div>
           <div class="table-scroll">
             <table class="data-table" id="ocr-summary-table"></table>
@@ -220,12 +222,22 @@
 
         <div class="surface">
           <div class="surface-head">
-            <h2>Độ chính xác Top-1 theo 4 nhóm độ khó</h2>
-            <span class="mono-pill">Có lọc cỡ chữ</span>
+            <h2>Đánh giá độc lập 5 KWE (Con người vs AI)</h2>
+            <span class="mono-pill">Văn bản chuẩn · F1 / Jaccard / Fuzzy</span>
           </div>
           <div class="table-scroll">
-            <table class="data-table" id="group-breakdown-table"></table>
+            <table class="data-table" id="kwe-standalone-table"></table>
           </div>
+        </div>
+      </div>
+
+      <div class="surface section-gap">
+        <div class="surface-head">
+          <h2>Độ chính xác Top-1 theo 4 nhóm độ khó (Có cầu nối lọc cỡ chữ)</h2>
+          <span class="mono-pill">30 ảnh bìa thật</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="group-breakdown-table"></table>
         </div>
       </div>
 

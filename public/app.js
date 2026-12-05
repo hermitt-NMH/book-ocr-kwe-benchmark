@@ -337,6 +337,40 @@ function renderBenchmarkTab() {
     </tbody>
   `;
 
+  // Standalone KWE Human-vs-AI table (NOTE A & NOTE C)
+  const kweStandalone = state.data.kwe_standalone || [];
+  if (kweStandalone.length && $("#kwe-standalone-table")) {
+    $("#kwe-standalone-table").innerHTML = `
+      <thead>
+        <tr>
+          <th>KWE Engine</th>
+          <th>Nhóm</th>
+          <th class="num">Token F1</th>
+          <th class="num">Jaccard</th>
+          <th class="num">Fuzzy Recall</th>
+          <th class="num">Top-1</th>
+          <th class="num">TB (ms)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${kweStandalone
+          .map(
+            (r) => `
+          <tr>
+            <td><strong>${esc(r.engine)}</strong></td>
+            <td><span class="badge badge-muted">${esc(r.category)}</span></td>
+            <td class="num"><strong>${(r.f1 * 100).toFixed(1)}%</strong></td>
+            <td class="num">${(r.jaccard * 100).toFixed(1)}%</td>
+            <td class="num">${(r.phrase_recall * 100).toFixed(1)}%</td>
+            <td class="num">${r.top1.toFixed(1)}%</td>
+            <td class="num">${r.latency_ms.toFixed(1)}</td>
+          </tr>`
+          )
+          .join("")}
+      </tbody>
+    `;
+  }
+
   // Group Breakdown Table
   const cols = ["ocrspace+yake", "ocrspace+textrank", "easyocr+rake", "vietocr+ner", "paddleocr+rake", "tesseract+yake"];
   $("#group-breakdown-table").innerHTML = `
@@ -618,6 +652,8 @@ async function init() {
       state.selectedPreset = "";
       $("#preset-select").value = "";
       loadPreviewFromUrl(dataUrl, file.name);
+      // Google Lens 1-step UX: start scanning automatically on photo upload
+      runLiveAnalysis();
     } catch (err) {
       $("#live-error").textContent = err.message;
       $("#live-error").hidden = false;

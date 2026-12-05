@@ -350,6 +350,27 @@ input[type="range"] {
   cursor: not-allowed;
 }
 
+.adv-box {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--bg);
+}
+
+.adv-box summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  user-select: none;
+}
+
+.adv-box[open] summary {
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
 .canvas-stage {
   margin-top: 16px;
   border: 1px solid var(--border);

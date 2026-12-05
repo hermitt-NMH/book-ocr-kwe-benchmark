@@ -189,6 +189,26 @@ def main() -> None:
             "combos": combos_map,
         })
 
+    # 5. Standalone KWE Human-vs-AI summary (NOTE A & NOTE C)
+    kwe_standalone = []
+    kwe_sum_path = RES_DIR / "kwe_standalone_summary.csv"
+    if kwe_sum_path.exists():
+        kdf = pd.read_csv(kwe_sum_path)
+        for _, kr in kdf.iterrows():
+            kwe_standalone.append({
+                "engine": str(kr["kwe_engine"]),
+                "label": str(kr["kwe_label"]),
+                "category": str(kr["kwe_category"]),
+                "precision": round(float(kr["avg_precision"]), 4),
+                "recall": round(float(kr["avg_recall"]), 4),
+                "f1": round(float(kr["avg_f1"]), 4),
+                "jaccard": round(float(kr["avg_jaccard"]), 4),
+                "phrase_recall": round(float(kr["avg_phrase_recall"]), 4),
+                "top1": round(float(kr["top1_acc"]) * 100.0, 1),
+                "top3": round(float(kr["top3_acc"]) * 100.0, 1),
+                "latency_ms": round(float(kr["avg_latency_ms"]), 1),
+            })
+
     payload = {
         "meta": {
             "total_images": len(images_data),
@@ -200,6 +220,7 @@ def main() -> None:
             "highlight_combos": [f"{o}+{k}" for o, k in top_highlight_combos],
         },
         "ocr_summary": ocr_summary,
+        "kwe_standalone": kwe_standalone,
         "combo_summary": combo_summary,
         "group_breakdown": group_breakdown,
         "images": images_data,
